@@ -1,6 +1,6 @@
 # Copy thành .dev.vars để chạy `npm run dev` (file .dev.vars KHÔNG commit).
 # Production: `npx wrangler secret put ASIAPAY_SECURE_HASH_SECRET`.
-# Secure Hash Secret lấy trong Merchant Admin (https://test.paydollar.com/b2cDemo/eng/merchant/index.html)
+# Secure Hash Secret lấy trong Merchant Admin (https://www.paydollar.com/b2c2/eng/merchant/index.jsp)
 #   > Profile > Payment Account Information.
 ASIAPAY_SECURE_HASH_SECRET=
 SITE_URL=http://localhost:8787

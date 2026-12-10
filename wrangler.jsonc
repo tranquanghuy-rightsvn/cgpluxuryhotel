@@ -35,13 +35,13 @@
 
   "vars": {
     "SITE_URL": "https://cgpgrouphotel.com",
-    // Môi trường TEST (UAT) của AsiaPay. Lên thật: đổi sang URL production + Merchant ID/secret AsiaPay cấp sau khi
-    // ký UAT Acceptance Form (hỏi AsiaPay URL production của tài khoản Việt Nam).
-    "ASIAPAY_BASE_URL": "https://test.paydollar.com/b2cDemo",
-    "ASIAPAY_MERCHANT_ID": "74002484",
+    // PRODUCTION (email AsiaPay "New Account Setup - CGP Group Company Limited - 74090147 (VND)", 10/12/2026).
+    // Tài khoản test cũ: ASIAPAY_BASE_URL https://test.paydollar.com/b2cDemo, merchant 74002484.
+    "ASIAPAY_BASE_URL": "https://www.paydollar.com/b2c2",
+    "ASIAPAY_MERCHANT_ID": "74090147",
     "ASIAPAY_PAY_METHOD": "CC",
     "ASIAPAY_HASH_ALGO": "SHA-1",
-    // Tài khoản 74002484 mở bằng VND. Giá web bằng USD -> quy đổi theo tỷ giá này.
+    // Tài khoản 74090147 mở bằng VND. Giá web bằng USD -> quy đổi theo tỷ giá này.
     "ASIAPAY_CURRENCY": "VND",
     "MAIL_FROM": "booking@cgpgrouphotel.com",
     "MAIL_REPLY_TO": "cgpluxuryhotelhoian@gmail.com",
