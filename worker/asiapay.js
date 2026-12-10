@@ -4,7 +4,8 @@
      - PayDollar gửi Datafeed (POST form, server-to-server) tới URL khai báo trong Merchant Admin
        > Profile > Payment Options. Trang datafeed phải in ra "OK".
      - successUrl / failUrl / cancelUrl chỉ để HIỂN THỊ (tài liệu: "DO NOT use this URL to update your system").
-       Khi khách quay về, server hỏi lại trạng thái bằng Merchant API (orderApi.jsp, actionType=Query).
+     Datafeed là nguồn trạng thái DUY NHẤT. Không dùng Merchant API (orderApi.jsp, Query): AsiaPay chặn mọi request
+     từ Cloudflare Workers (403, error code 1106 — đã thử cả test.paydollar.com và www.paydollar.com, 10/12/2026).
    Secure hash (mục "Manual Secure Hashing"):
      - gửi đi:  SHA1( merchantId|orderRef|currCode|amount|payType|secret )
      - datafeed: SHA1( src|prc|successcode|Ref|PayRef|Cur|Amt|payerAuth|secret )
@@ -60,51 +61,4 @@ export async function payForm(env, { ref, amount, lang, back }) {
   };
   f.secureHash = await requestHash(env, f);
   return { action: base(env) + "/eng/payment/payForm.jsp", fields: f };
-}
-
-/* Merchant API "Query": trả về mảng record (có thể nhiều record cho 1 orderRef nếu khách thử lại thẻ),
-   [] nếu chưa có giao dịch, null nếu lỗi mạng / đăng nhập API sai. */
-export async function queryOrder(env, ref) {
-  const body = new URLSearchParams({
-    merchantId: env.ASIAPAY_MERCHANT_ID,
-    loginId: env.ASIAPAY_API_LOGIN,
-    password: env.ASIAPAY_API_PASSWORD,
-    actionType: "Query",
-    orderRef: ref,
-  });
-  try {
-    const r = await fetch(base(env) + "/eng/merchant/api/orderApi.jsp", {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "Mozilla/5.0 (compatible; CGPLuxuryHotel-Booking/1.0; +https://cgpgrouphotel.com)", accept: "text/xml,application/xml,*/*" },
-      body: body.toString(),
-    });
-    const xml = await r.text();
-    if (!r.ok || !/<records\b/i.test(xml)) {
-      console.error("asiapay query: phản hồi lạ", ref, r.status, xml.slice(0, 300));
-      return null;
-    }
-    return [...xml.matchAll(/<record>([\s\S]*?)<\/record>/g)].map(([, rec]) => {
-      const o = {};
-      for (const [, k, v] of rec.matchAll(/<(\w+)>([^<]*)<\/\1>/g)) o[k] = v.trim();
-      return o;
-    });
-  } catch (err) {
-    console.error("asiapay query: lỗi gọi API", ref, String(err));
-    return null;
-  }
-}
-
-const PAID = ["Accepted", "Authorized", "Captured", "Capturing", "Accepted_Adj"];
-const PENDING = ["Pending", "Pending_feedback", "Pending_3D"];
-
-/* Gộp các record Query thành 1 kết quả cùng dạng với datafeed để index.js xử lý chung. */
-export function summarize(records) {
-  if (!records || !records.length) return null;
-  const paid = records.find((r) => PAID.includes(r.orderStatus));
-  const r = paid || records.find((x) => PENDING.includes(x.orderStatus)) || records[records.length - 1];
-  return {
-    state: paid ? "paid" : PENDING.includes(r.orderStatus) ? "pending" : "failed",
-    Ref: r.ref, PayRef: r.payRef, Amt: r.amt, Cur: r.cur, prc: r.prc, src: r.src,
-    payMethod: r.payMethod, pan: r.panMasked || (r.panLast4 ? "****" + r.panLast4 : ""), status: r.orderStatus,
-  };
 }

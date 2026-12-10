@@ -3,15 +3,16 @@
      1. POST /api/booking            trang đặt phòng gửi thông tin khách -> lưu đơn "pending" (D1),
                                      tính tiền TỪ BẢNG GIÁ server (packages.json), trả form PayDollar đã ký secureHash
      2. trình duyệt POST form sang payForm.jsp, khách nhập thẻ trên trang PayDollar (3DS)
-     3. POST /api/asiapay/datafeed   PayDollar báo kết quả server-to-server (nguồn chính thức, kể cả khi khách
+     3. POST /api/asiapay/datafeed   PayDollar báo kết quả server-to-server — nguồn trạng thái DUY NHẤT (kể cả khi khách
                                      đóng trình duyệt). URL này phải khai báo trong Merchant Admin > Profile > Payment Options
-        GET  /api/asiapay/back       successUrl/failUrl/cancelUrl: khách quay về -> hỏi Query API (không tin tham số URL),
-                                     chuyển về dat-phong/#kq=<mã>.<token> để hiện kết quả
+        GET  /api/asiapay/back       successUrl/failUrl/cancelUrl: khách quay về -> chuyển về dat-phong/#kq=<mã>.<token>,
+                                     trang đó hỏi /api/booking/status vài lần chờ datafeed tới (không tin tham số URL)
      4. lần đầu đơn chuyển sang "paid" -> gửi email xác nhận cho khách + email báo khách sạn (đúng 1 lần)
-     5. cron 10 phút: đơn pending quá 15 phút -> Query API hỏi PayDollar
+     5. cron mỗi giờ: đơn pending quá 24 giờ -> "expired" (datafeed tới muộn vẫn đưa được đơn lên "paid")
+   Không dùng Merchant API Query (orderApi.jsp): AsiaPay chặn request từ Cloudflare Workers (403 / error 1106).
    GET /api/booking/status?code=&t=  trang kết quả hỏi trạng thái đơn (token chống dò đơn của người khác). */
 import PACKAGES from "./packages.json";
-import { payForm, verifyDatafeed, queryOrder, summarize } from "./asiapay.js";
+import { payForm, verifyDatafeed } from "./asiapay.js";
 import { sendPaidMails } from "./mail.js";
 import SETTINGS from "./settings.json";
 import { adminApi } from "./admin.js";
@@ -89,10 +90,10 @@ async function createBooking(req, env) {
   return json({ code: b.code, form });
 }
 
-/* ---------------------------------------------------------------- 3/4. xử lý kết quả (Datafeed, Query API dùng chung) */
+/* ---------------------------------------------------------------- 3/4. xử lý kết quả Datafeed */
 /* r = { state: paid|failed|pending, Ref, PayRef, Amt, Cur, prc, src, payMethod, pan, status }
    Bất biến: đơn đã "paid" không bao giờ bị đổi trạng thái; email chỉ gửi bởi lệnh UPDATE thắng cuộc đua
-   (Datafeed và lượt khách quay về có thể tới cùng lúc). Đơn "failed" vẫn lên "paid" được: trên trang PayDollar
+   (PayDollar có thể gửi lại cùng một datafeed nhiều lần). Đơn "failed" vẫn lên "paid" được: trên trang PayDollar
    khách có thể thử lại thẻ khác sau lần bị từ chối. */
 const byCode = (env, code) => env.DB.prepare("SELECT * FROM bookings WHERE code = ?").bind(code).first();
 
@@ -132,7 +133,7 @@ async function mailIfJustPaid(env, res) {
 /* Datafeed: POST form-urlencoded. successcode 0 = thành công, 1 = thất bại, 2 = đang xử lý.
    AsiaPay yêu cầu trang datafeed LUÔN in "OK" (công cụ "Test Datafeed" trong Merchant Admin gửi dữ liệu mẫu
    KHÔNG có secureHash và báo fail nếu không nhận được "OK"). Chữ ký sai / thiếu -> trả "OK" nhưng KHÔNG cập nhật
-   gì (chỉ log). Lỗi khi xử lý đơn thật (DB...) -> trả 500 để PayDollar gửi lại; cron Query API cũng sẽ bù. */
+   gì (chỉ log). Lỗi khi xử lý đơn thật (DB...) -> trả 500 để PayDollar gửi lại. */
 async function onDatafeed(req, env, ctx) {
   const p = Object.fromEntries(new URLSearchParams(await req.text()));
   const plain = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/plain" } });
@@ -155,25 +156,18 @@ async function onDatafeed(req, env, ctx) {
   return plain("OK");
 }
 
-/* Khách quay về từ PayDollar. Tham số r (ok/fail/cancel) chỉ để tham khảo — trạng thái lấy từ Query API.
-   PayDollar có thể nối thêm "?Ref=..." vào URL -> cắt phần sau dấu "?" trong token. */
-async function onBack(req, env, ctx) {
+/* Khách quay về từ PayDollar. Tham số r (ok/fail/cancel) chỉ để tham khảo — trạng thái do datafeed quyết định.
+   Riêng "cancel": khách bấm huỷ trên trang PayDollar -> đóng đơn còn pending (datafeed thành công tới sau vẫn đưa
+   đơn lên "paid" được). PayDollar có thể nối thêm "?Ref=..." vào URL -> cắt phần sau dấu "?" trong token. */
+async function onBack(req, env) {
   const q = new URL(req.url).searchParams;
   const code = clip(q.get("code"), 20);
   const token = String(q.get("t") || "").split("?")[0];
-  let b = code ? await byCode(env, code) : null;
+  const b = code ? await byCode(env, code) : null;
   if (!b || b.view_token !== token) return Response.redirect(env.SITE_URL + "/dat-phong/", 302);
-  if (b.status !== "paid") {
-    const r = summarize(await queryOrder(env, b.code));
-    if (r) {
-      const res = await applyResult(env, r, "back");
-      if (res.b) b = res.b;
-      ctx.waitUntil(mailIfJustPaid(env, res));
-    } else if (String(q.get("r")).startsWith("cancel") && b.status === "pending") {
-      // Khách bấm huỷ và PayDollar chưa có giao dịch nào cho đơn này
-      await env.DB.prepare("UPDATE bookings SET status='failed', resp_code='CANCEL', resp_message='cancelled by guest', updated_at=? WHERE code=? AND status='pending'")
-        .bind(now(), b.code).run();
-    }
+  if (String(q.get("r")).startsWith("cancel") && b.status === "pending") {
+    await env.DB.prepare("UPDATE bookings SET status='failed', resp_code='CANCEL', resp_message='cancelled by guest', updated_at=? WHERE code=? AND status='pending'")
+      .bind(now(), b.code).run();
   }
   return Response.redirect(bookingPage(env, b.lang) + "#kq=" + b.code + "." + b.view_token, 302);
 }
@@ -188,22 +182,10 @@ async function status(req, env) {
   });
 }
 
-/* ---------------------------------------------------------------- 5. cron: Query API cho đơn treo */
+/* ---------------------------------------------------------------- 5. cron: đóng đơn bỏ dở */
 async function sweep(env) {
-  const { results } = await env.DB.prepare(
-    "SELECT code, created_at FROM bookings WHERE status='pending' AND created_at < ? AND created_at > ? ORDER BY created_at LIMIT 30",
-  ).bind(new Date(Date.now() - 15 * 60e3).toISOString(), new Date(Date.now() - 3 * 864e5).toISOString()).all();
-  for (const { code, created_at } of results) {
-    const recs = await queryOrder(env, code);
-    if (!recs) continue;
-    if (!recs.length) {
-      // Khách chưa từng thanh toán / bỏ dở trang PayDollar: quá 1 ngày thì đóng đơn
-      if (Date.parse(created_at) < Date.now() - 864e5)
-        await env.DB.prepare("UPDATE bookings SET status='expired', updated_at=? WHERE code=? AND status='pending'").bind(now(), code).run();
-      continue;
-    }
-    await mailIfJustPaid(env, await applyResult(env, summarize(recs), "query"));
-  }
+  await env.DB.prepare("UPDATE bookings SET status='expired', updated_at=? WHERE status='pending' AND created_at < ?")
+    .bind(now(), new Date(Date.now() - 864e5).toISOString()).run();
 }
 
 export default {
@@ -215,7 +197,7 @@ export default {
       if (pathname === "/api/booking" && req.method === "POST") return await createBooking(req, env);
       if (pathname === "/api/booking/status" && req.method === "GET") return await status(req, env);
       if (pathname === "/api/asiapay/datafeed" && req.method === "POST") return await onDatafeed(req, env, ctx);
-      if (pathname === "/api/asiapay/back" && req.method === "GET") return await onBack(req, env, ctx);
+      if (pathname === "/api/asiapay/back" && req.method === "GET") return await onBack(req, env);
     } catch (err) {
       console.error("api lỗi", pathname, String(err && err.stack || err));
       return json({ error: "server" }, 500);
