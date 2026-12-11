@@ -58,7 +58,7 @@ async function createBooking(req, env) {
     note: clip(d.note, 1000),
     promo: clip(d.promo, 20),
     newsletter: d.newsletter ? 1 : 0,
-    pay_method: "card", // tài khoản AsiaPay 74002484: Visa / Mastercard / JCB
+    pay_method: "card", // tài khoản AsiaPay 74090147: Visa / Mastercard / JCB / AMEX / UnionPay
     lang,
   };
   const bad = [];

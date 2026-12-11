@@ -39,7 +39,7 @@
     // Tài khoản test cũ: ASIAPAY_BASE_URL https://test.paydollar.com/b2cDemo, merchant 74002484.
     "ASIAPAY_BASE_URL": "https://www.paydollar.com/b2c2",
     "ASIAPAY_MERCHANT_ID": "74090147",
-    "ASIAPAY_PAY_METHOD": "CC",
+    "ASIAPAY_PAY_METHOD": "ALL", // CC = Visa/Master/JCB/AMEX; ALL = thêm UnionPay (UPI) — theo AsiaPay 11/12/2026
     "ASIAPAY_HASH_ALGO": "SHA-1",
     // Tài khoản 74090147 mở bằng VND. Giá web bằng USD -> quy đổi theo tỷ giá này.
     "ASIAPAY_CURRENCY": "VND",
