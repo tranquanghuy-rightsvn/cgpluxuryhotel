@@ -156,14 +156,15 @@
 .x-textarea { width: 100%; min-height: 80px; padding: 10px 12px; border: 0; outline: 0; resize: vertical; font: 400 14px/20px Verdana, sans-serif; color: #3d3d3d; background: #fff; box-shadow: 0 -1px 0 rgba(0, 0, 0, .27), 0 0 0 1px rgba(114, 114, 114, .27); }
 .pay-info { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; }
 .pay-info svg { width: 20px; height: 20px; fill: #8f9298; }
-.pay-opt { display: block; padding: 16px 20px; margin: 0 -20px; border: 1px solid transparent; cursor: pointer; }
-.pay-opt + .pay-opt { border-top-color: rgba(114, 114, 114, .2); }
-.pay-opt:has(input:checked) { margin: 0 -20px; border: 2px solid #84adef; background: #f6faff; }
-.pay-opt input { position: absolute; opacity: 0; }
-.pay-opt strong { display: flex; align-items: center; gap: 14px; font-size: 20px; font-weight: 400; line-height: 24px; }
-.pay-opt strong small { font-size: 20px; color: var(--c-muted); }
-.pay-opt strong svg { width: 24px; height: 24px; fill: #8f9298; }
-.pay-opt p { margin-top: 12px; font-size: 14px; line-height: 20px; }
+.pay-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 16px; background: #f5f5f6; border-left: 4px solid #d0d1d4; }
+.pay-row + .pay-row { margin-top: 12px; }
+.pay-row strong { flex: none; font-size: 16px; font-weight: 400; line-height: 22px; }
+.pay-logos { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pay-logos li { display: flex; align-items: center; justify-content: center; width: 72px; height: 44px; margin: 0; background: #fff; border: 1px solid #d9dadd; border-radius: 4px; }
+.pay-logos img { display: block; width: auto; height: 28px; max-width: 56px; }
+.pay-logos .pay-visa { height: 18px; }
+.pay-logos .pay-amex { height: 34px; }
+.pay-logos .pay-google-pay, .pay-logos .pay-apple-pay { height: 21px; }
 .pay-demo { margin-top: 16px; padding: 12px 14px; background: #fff7e6; border-left: 3px solid #e0a82e; font-size: 13px; line-height: 18px; color: #6b4e00; }
 
 /* My booking sidebar */
@@ -247,9 +248,6 @@
   .plate { margin-bottom: 20px; }
   .plate-cap { padding: 18px 16px 12px; font-size: 20px; line-height: 26px; }
   .plate-body { padding: 16px; }
-  .pay-opt, .pay-opt:has(input:checked) { margin: 0; padding: 14px; }
-  .pay-opt strong { font-size: 17px; line-height: 22px; gap: 10px; }
-  .pay-opt strong small { font-size: 17px; }
   .mybk h2 { padding: 20px 16px 12px; font-size: 20px; }
   .mybk-n, .mybk-room, .mybk-lines, .mybk-total { padding-left: 16px; padding-right: 16px; }
   .mybk-dates { padding: 12px 16px 14px; }
@@ -258,6 +256,9 @@
   .mybk-total .row b { font-size: 22px; line-height: 28px; margin-left: auto; }
   .mybk-total small { flex-wrap: wrap; gap: 4px; }
   .mybk-room .row, .mybk-lines .row { flex-wrap: wrap; }
+  .pay-row { display: block; padding: 12px; }
+  .pay-logos { justify-content: flex-start; margin-top: 10px; }
+  .pay-logos li { width: 68px; }
   .done-home .tl-btn + .tl-btn { margin: 8px 0 0; }
 }
 

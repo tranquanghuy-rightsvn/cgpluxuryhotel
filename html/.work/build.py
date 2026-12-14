@@ -1029,8 +1029,10 @@ def booking_widget(c):
         pre = ic(icon, "ico-l") if icon else ""
         return f'<label class="x-input{" has-icon" if icon else ""}">{pre}<input type="{typ}" id="{fid}" placeholder="{t(key)}"{" class=pl-icon" if icon else ""}></label>'
 
-    def opt(v, key, desc, icon):
-        return f'<label class="pay-opt"><input type="radio" name="pay" value="{v}"{" checked" if v == "card" else ""}><strong>{BK_ICON[icon]}{t(key)}</strong><p>{t(desc)}</p></label>'
+    # logos only: the guest picks the actual method on AsiaPay's page (payMethod=ALL)
+    def pays(key, items):
+        logos = "".join(f'<li><img class="pay-{f}" src="{c.R}images/pay/{f}.svg" alt="{n}" title="{n}" loading="lazy"></li>' for f, n in items)
+        return f'<div class="pay-row"><strong>{t(key)}</strong><ul class="pay-logos">{logos}</ul></div>'
     terms_link = f'<a href="#terms">{t("f.terms")}</a>'
     mybk = (f'<aside class="mybk"><h2>{t("tl.mybk")}</h2><div class="mybk-n" data-v="nights"></div>'
             f'<div class="mybk-dates"><div><i data-v="ci-d"></i> <span data-v="ci-m"></span><em data-v="ci-w"></em><small>{t("tl.fromT")}</small></div><span class="mybk-sep">—</span>'
@@ -1058,7 +1060,8 @@ def booking_widget(c):
              f'<div class="times"><span class="x-input"><small>{t("box.checkin")}</small><b>14:00 — <em>{t("tl.free")}</em></b></span><span class="x-input is-disabled"><small>{t("box.checkout")}</small><b>12:00</b></span></div>'
              f'<hr><h4 class="h4">{t("tl.req")}</h4><textarea class="x-textarea" id="d-note" placeholder="{t("tl.reqph")}"></textarea></div></section>'
              f'<section class="plate"><h3 class="plate-cap">{t("tl.paym")}</h3><div class="plate-body"><p class="pay-info">{BK_ICON["back"]}{t("tl.payinfo")}</p>'
-             + opt("card", "pay.card", "tl.payCardD", "card") +
+             + pays("pay.card", (("visa", "Visa"), ("mastercard", "Mastercard"), ("amex", "American Express"), ("jcb", "JCB"), ("unionpay", "UnionPay"))) +
+             pays("pay.wallet", (("samsung-pay", "Samsung Pay"), ("google-pay", "Google Pay"), ("apple-pay", "Apple Pay"))) +
              f'<p class="pay-demo">{t("pay.demo")}</p></div></section></div>{mybk}</div></div>')
 
     # step 4 — confirmation
@@ -1109,7 +1112,6 @@ def build(lang):
             <button type="button" class="sfl-promo">{e(c.t("box.promo"))}</button>
             <input class="sfl-promo-input" type="text" name="promo" maxlength="20" autocomplete="off" placeholder="{e(c.t("box.promoph"))}" hidden>
             <button type="submit" class="sfl-submit">{e(c.t("box.cta"))}</button>
-            <a class="sfl-auth" href="{c.url("dat-phong/")}">{SVG["user"]}<span>{e(c.t("sfl.login"))}</span></a>
           </div>
         </form>
       </div>

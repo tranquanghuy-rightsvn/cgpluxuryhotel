@@ -15,7 +15,7 @@
 
 /* Exely search form clone (sfl-container) */
 .book-box { pointer-events: auto; width: 570px; padding: 20px; border-radius: 5px; background: var(--navy); opacity: .8; font-family: "Open Sans", Arial, sans-serif; color: #fff; }
-.sfl { min-height: 333px; padding-top: 24px; }
+.sfl { min-height: 273px; padding-top: 24px; }
 .sfl-title { font-size: 21px; line-height: 24px; }
 .sfl-sub { margin-top: 6px; font-size: 12px; line-height: 15px; color: rgba(255, 255, 255, .8); }
 .sfl-grid { margin-top: 18px; display: grid; grid-template-columns: 255px 255px; column-gap: 18px; row-gap: 18px; }
@@ -30,8 +30,6 @@
 .sfl-promo-input { height: 42px; padding: 0 12px; border: 0; outline: 0; background: #fff; font: 700 13.5px Verdana, var(--sans); color: #163c78; }
 .sfl-submit { grid-column: 1 / -1; height: 42px; background: linear-gradient(0deg, #b2967b, #b2967b); color: #fff; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
 .sfl-submit:hover { filter: brightness(1.08); }
-.sfl-auth { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 9px; height: 42px; background: rgba(255, 255, 255, .15); color: #fff; font-size: 13.5px; }
-.sfl-auth svg { width: 18px; height: 18px; fill: #fff; }
 
 /* Intro + contact (bt_section…) */
 .intro { padding: 20px 0; }
