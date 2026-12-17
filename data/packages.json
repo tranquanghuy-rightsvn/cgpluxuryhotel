@@ -544,5 +544,47 @@
    "cat": "solo",
    "guests": "g1"
   }
+ },
+ "14": {
+  "price": 1000,
+  "hidden": false,
+  "names": [
+   "Kỳ nghỉ CGP Basic Luxury",
+   "CGP Basic Luxury Stay",
+   "CGP 베이직 럭셔리 스테이",
+   "CGP 基础奢华假期",
+   "CGP Basic Luxury Stay",
+   "CGP Basic Luxury Stay"
+  ],
+  "badge": [
+   "Kỳ nghỉ ngắn ngày",
+   "Short escape",
+   "짧은 휴가",
+   "短途度假",
+   "Короткий отдых",
+   "Kurzurlaub"
+  ],
+  "tag": [
+   "Kỳ nghỉ ngắn ngày hoàn hảo tại Hội An.",
+   "Your perfect short escape in Hoi An.",
+   "호이안에서 즐기는 완벽한 짧은 휴가.",
+   "会安完美短途度假之选。",
+   "Идеальный короткий отдых в Хойане.",
+   "Ihr perfekter Kurzurlaub in Hoi An."
+  ],
+  "desc": [
+   "Tận hưởng kỳ nghỉ ngắn ngày đầy thư thái tại CGP Luxury Hotel. Với không gian lưu trú tiện nghi, dịch vụ chu đáo cùng những quyền lợi nghỉ dưỡng và ẩm thực dành cho hai khách, đây là lựa chọn phù hợp để khám phá vẻ đẹp Hội An và tận hưởng khoảng thời gian nghỉ ngơi bên người thân yêu.",
+   "Enjoy a relaxing short escape at CGP Luxury Hotel. With comfortable accommodation, thoughtful service, and a selection of stay and dining privileges for two, this package is a lovely way to discover the charm of Hoi An while taking time to unwind.",
+   "CGP 럭셔리 호텔에서 여유로운 짧은 휴가를 즐기세요. 편안한 객실, 세심한 서비스, 2인을 위한 숙박 및 다이닝 혜택으로 호이안의 매력을 발견하고 소중한 사람과 함께 휴식을 취하기에 안성맞춤인 패키지입니다.",
+   "在 CGP 奢华酒店享受一段悠闲的短途假期。舒适的住宿空间、贴心的服务，加上专为两位宾客准备的住宿与餐饮礼遇，让您在探索会安魅力的同时，与挚爱之人尽情放松。",
+   "Насладитесь коротким расслабляющим отдыхом в CGP Luxury Hotel. Комфортное проживание, внимательный сервис и привилегии проживания и питания для двоих — прекрасный способ открыть для себя очарование Хойана и отдохнуть с близкими.",
+   "Genießen Sie einen entspannten Kurzurlaub im CGP Luxury Hotel. Komfortable Unterkunft, aufmerksamer Service und ausgewählte Aufenthalts- und Gastronomievorteile für zwei Personen machen dieses Paket zur idealen Gelegenheit, den Charme von Hoi An zu entdecken und abzuschalten."
+  ],
+  "_info": {
+   "nights": 2,
+   "img": "room-pool-view",
+   "cat": "relax",
+   "guests": "g2"
+  }
  }
 }

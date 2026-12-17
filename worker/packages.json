@@ -1,4 +1,16 @@
 {
+ "14": {
+  "nights": 2,
+  "usd": 1000,
+  "names": {
+   "vi": "Kỳ nghỉ CGP Basic Luxury",
+   "en": "CGP Basic Luxury Stay",
+   "ko": "CGP 베이직 럭셔리 스테이",
+   "zh": "CGP 基础奢华假期",
+   "ru": "CGP Basic Luxury Stay",
+   "de": "CGP Basic Luxury Stay"
+  }
+ },
  "1": {
   "nights": 3,
   "usd": 2500,

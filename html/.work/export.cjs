@@ -14,7 +14,7 @@ const out = { langs: w0.I18N.langs, T: {}, P: w0.CGP.P, INC: w0.CGP.INC, NEWS: w
 for (const l of out.langs) {
   const I = load(l).I18N;
   out.T[l] = {}; keys.forEach((k) => (out.T[l][k] = I.t(k)));
-  out.nights[l] = {}; [3, 4, 5, 7].forEach((n) => (out.nights[l][n] = I.nights(n)));
+  out.nights[l] = {}; [2, 3, 4, 5, 7].forEach((n) => (out.nights[l][n] = I.nights(n)));
   out.short[l] = {}; out.NEWS.forEach((n) => (out.short[l][n.date] = I.shortDate(new Date(n.date))));
 }
 fs.writeFileSync(".work/i18n.json", JSON.stringify(out));

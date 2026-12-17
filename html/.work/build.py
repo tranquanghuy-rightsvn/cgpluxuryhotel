@@ -31,6 +31,8 @@ if os.path.isfile(PKG_FILE):
         if int(_id) in P:
             P[int(_id)].update({k: _o[k] for k in ("price", "hidden", "names", "badge", "tag", "desc") if k in _o})
 P = {i: p for i, p in P.items() if not p.get("hidden")}
+# display order: pinned packages (data.js "pin") first, then by id
+IDS = sorted(P, key=lambda i: (not P[i].get("pin"), i))
 SETTINGS = json.load(open("../data/settings.json", encoding="utf-8")) if os.path.isfile("../data/settings.json") else {"usd_vnd_rate": 26000}
 NEWS = D["NEWS"]
 
@@ -186,7 +188,8 @@ GALLERY_OLD = ["hero-facade-night", "hero-facade-day", "room-pool-view", "suite-
            "suite-gold", "room-romantic", "bathtub", "suite-onyx-window", "suite-sofa-curtains", "marble-room",
            "standard-double", "bathroom-classic", "room-window", "room-twin", "room-twin-window", "room-double-balcony",
            "room-bathtub-view", "room-desk", "room-sofa", "suite-lounge", "suite-arch", "pool"]
-PKG_PHOTOS = {1: ["room-pool-view", "town-view-window", "bath-glass-view", "pool-day-3", "floating-breakfast-1", "room-101-1"],
+PKG_PHOTOS = {14: ["room-301-3", "lobby-welcome", "drink-orange", "pool-day-1", "restaurant-1", "garden-cafe-2"],
+              1: ["room-pool-view", "town-view-window", "bath-glass-view", "pool-day-3", "floating-breakfast-1", "room-101-1"],
               2: ["towel-hearts", "room-petals-balcony", "bath-rose", "couple-bed-breakfast-1", "couple-balcony-2", "room-500-1"],
               3: ["suite-arch-romantic", "towel-hearts", "bath-rose", "couple-suite", "room-500-8", "couple-arch-door"],
               4: ["family-twin-balcony", "family-ricefield-view", "bathroom-classic", "room-501-2", "kids-pool-float", "kids-pool-jump"],
@@ -609,7 +612,7 @@ def news_list(c):
 
 def sidebar(c):
     recent = "".join(f'<li><a href="{news_url(c, n)}"><img src="{c.th(n["img"])}" alt="" loading="lazy"><span>{e(c.pick(n["title"]))}</span></a></li>' for n in NEWS)
-    pk = "".join(f'<li><a href="{c.pkg(i)}"><img src="{c.th(P[i]["img"])}" alt="" loading="lazy"><span>{e(c.name(i))}</span></a></li>' for i in sorted(P)[:7])
+    pk = "".join(f'<li><a href="{c.pkg(i)}"><img src="{c.th(P[i]["img"])}" alt="" loading="lazy"><span>{e(c.name(i))}</span></a></li>' for i in IDS[:7])
     return f'''<aside class="sidebar">
       <section><h3 class="widget-title">{e(c.t("sb.search"))}</h3>
         <form class="search-box" role="search" action="{c.url("tin-tuc/")}" method="get"><input type="search" name="s" placeholder="{e(c.t("sb.looking"))}" aria-label="{e(c.t("sb.search"))}"><button type="submit" aria-label="{e(c.t("sb.search"))}">{SVG["search"]}</button></form></section>
@@ -828,7 +831,7 @@ def build_packages(lang):
     c = Ctx(lang, "goi-luu-tru/")
     groups = ""
     for cat in CATS:
-        ids = [i for i in sorted(P) if P[i]["cat"] == cat]
+        ids = [i for i in IDS if P[i]["cat"] == cat]
         if not ids:
             continue  # every package of this collection hidden by the CMS
         fill = "".join(f'<figure class="room room-photo"><img {c.pic(n, "(max-width: 991px) 50vw, 373px")} alt="{e(c.t("cat." + cat))}" loading="lazy"></figure>'
@@ -840,18 +843,18 @@ def build_packages(lang):
   </div>
 </section>'''
     body = banner_page(c, "suite-sunset", c.t("pk.title")) + f'\n<p class="port pk-intro sub-title">{e(c.t("pk.text"))}</p>\n' + groups + "\n" + faq_block(c)
-    items = [{"@type": "ListItem", "position": k + 1, "url": lang_url(lang, f'goi-luu-tru/{P[i]["slug"]}/'), "name": c.name(i)} for k, i in enumerate(sorted(P))]
+    items = [{"@type": "ListItem", "position": k + 1, "url": lang_url(lang, f'goi-luu-tru/{P[i]["slug"]}/'), "name": c.name(i)} for k, i in enumerate(IDS)]
     body += jsonld({"@context": "https://schema.org", "@type": "ItemList", "itemListElement": items})
     page(c, f'{c.t("pk.title")} | {c.t("intro.title")}', c.t("pk.text"), ["home", "pages"], "packages", body)
 
     # one page per package
-    for pid in sorted(P):
+    for pid in IDS:
         p = P[pid]
         c = Ctx(lang, f'goi-luu-tru/{p["slug"]}/')
         name = c.name(pid)
         incs = "".join(f"<li>{e(c.inc(k, p))}</li>" for k in p["inc"])
-        others = [i for i in sorted(P) if P[i]["cat"] == p["cat"] and i != pid]
-        others += [i for i in sorted(P) if i != pid and i not in others]
+        others = [i for i in IDS if P[i]["cat"] == p["cat"] and i != pid]
+        others += [i for i in IDS if i != pid and i not in others]
         price = f'USD {p["price"]:,}'
         body = f'''{banner_page(c, p["img"], name)}
 <section class="pd">
@@ -864,6 +867,7 @@ def build_packages(lang):
         <p class="pd-desc">{e(c.pick(p["desc"]))}</p>
         <h2 class="pd-h">{e(c.t("incl"))}</h2>
         <ul class="pd-inc">{incs}</ul>
+        {f'<h2 class="pd-h">{e(c.t("pd.cond"))}</h2><ul class="pd-inc">' + "".join(f"<li>{e(c.pick(x))}</li>" for x in p["terms"]) + "</ul>" if p.get("terms") else ""}
         <p class="pd-note">{e(c.t("note.star"))} <a href="{c.url("dat-phong/")}#terms">{e(c.t("pd.terms"))}</a></p>
       </div>
       <aside class="pd-side">
@@ -999,7 +1003,7 @@ def booking_widget(c):
     cats = "".join(f'<button type="button" class="chip{" is-active" if k == "all" else ""}" data-cat="{k}">{t("cat." + k)}</button>' for k in ["all"] + CATS)
     near = (f'<aside class="near"><h6>{t("tl.near")}</h6><ul>' + "".join(f"<li>{t(k)}</li>" for k in ("tl.n1", "tl.n2", "tl.n3")) + "</ul>"
             f'<h6>{t("tl.top")}</h6><ul>' + "".join(f"<li>{t(k)}</li>" for k in ("am1", "am7", "tile1.t", "am3", "am6", "am8")) + "</ul></aside>")
-    cards = [card(P[i]) for i in sorted(P)]
+    cards = [card(P[i]) for i in IDS]
     cards.insert(2, near)
     step1 = (title(1, "tl.select") + bar(20) +
              f'<div class="tl-body"><div class="x-bpg"><div class="x-bpg__label">{t("tl.best")}</div><div class="x-bpg__items">'
@@ -1022,7 +1026,7 @@ def booking_widget(c):
                 f'<button type="button" class="tl-btn" data-go="3">{t("tl.sel")}</button></div>'
                 f'<p class="rate-terms" data-minstay hidden>{fmt("tl.minStay", n=c.nights(p["nights"]))}<br><span data-v="range"></span></p></div></div></div>')
     terms = "".join(f"<li>• {t('terms.' + str(k))}</li>" for k in range(1, 9))
-    step2 = title(2, "tl.rate", ("tl.backRooms", 1)) + bar(48) + f'<div class="tl-body">{"".join(rate(P[i]) for i in sorted(P))}<ul class="rate-terms">{terms}</ul></div>'
+    step2 = title(2, "tl.rate", ("tl.backRooms", 1)) + bar(48) + f'<div class="tl-body">{"".join(rate(P[i]) for i in IDS)}<ul class="rate-terms">{terms}</ul></div>'
 
     # step 3 — guest details + payment
     def field(fid, key, typ, icon=None):
@@ -1137,7 +1141,7 @@ def build(lang):
   <div class="port">
     <h2 class="headline dash">{e(c.t("feat.title"))}</h2>
     <div class="carousel">
-      <div class="carousel-view"><div class="carousel-track">{featured_cards(c, [6, 2, 3, 4, 10, 9, 12])}</div></div>
+      <div class="carousel-view"><div class="carousel-track">{featured_cards(c, [14, 6, 2, 3, 4, 10, 9, 12])}</div></div>
       <button type="button" class="arrow arrow--prev" aria-label="Previous"></button>
       <button type="button" class="arrow arrow--next" aria-label="Next"></button>
     </div>
@@ -1154,7 +1158,7 @@ def build(lang):
 <section class="rooms">
   <div class="port">
     <h2 class="headline dash">{e(c.t("pk.title"))}</h2>
-    <div class="rooms-grid">{room_cards(c, [1, 5, 8, 7, 11, 12, 13])}</div>
+    <div class="rooms-grid">{room_cards(c, [14, 1, 5, 8, 7, 11, 12, 13], wide_from=6)}</div>
     <p class="more-row"><a class="btn" href="{c.url("goi-luu-tru/")}">{e(c.t("pk.viewall"))}</a></p>
   </div>
 </section>
@@ -1274,12 +1278,12 @@ for l in LANGS:
 # package price list for the payment Worker (../worker/index.js): the server charges the price from
 # this file, never a price sent by the browser. Names are used in the confirmation emails.
 os.makedirs("../worker", exist_ok=True)
-json.dump({str(i): {"nights": P[i]["nights"], "usd": P[i]["price"], "names": {l: Ctx(l, "").name(i) for l in LANGS}} for i in sorted(P)},
+json.dump({str(i): {"nights": P[i]["nights"], "usd": P[i]["price"], "names": {l: Ctx(l, "").name(i) for l in LANGS}} for i in IDS},
           open("../worker/packages.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump({"usd_vnd_rate": int(SETTINGS["usd_vnd_rate"])}, open("../worker/settings.json", "w", encoding="utf-8"), indent=1)
 
 # sitemap with hreflang alternates
-slugs = ["", "gioi-thieu/", "phong-nghi/", "goi-luu-tru/", "dich-vu/", "thu-vien-anh/", "tin-tuc/", "dat-phong/"] + [f'goi-luu-tru/{P[i]["slug"]}/' for i in sorted(P)] + [f'tin-tuc/{n["id"]}/' for n in NEWS]
+slugs = ["", "gioi-thieu/", "phong-nghi/", "goi-luu-tru/", "dich-vu/", "thu-vien-anh/", "tin-tuc/", "dat-phong/"] + [f'goi-luu-tru/{P[i]["slug"]}/' for i in IDS] + [f'tin-tuc/{n["id"]}/' for n in NEWS]
 TODAY = time.strftime("%Y-%m-%d")
 NEWS_DATE = {f'tin-tuc/{n["id"]}/': n["date"] for n in NEWS}
 PRIO = {"": "1.0", "dat-phong/": "0.9", "phong-nghi/": "0.9", "goi-luu-tru/": "0.8", "gioi-thieu/": "0.8", "dich-vu/": "0.7", "thu-vien-anh/": "0.6", "tin-tuc/": "0.6"}

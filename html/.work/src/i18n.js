@@ -137,12 +137,12 @@
 
     "pk.title": ["Bộ sưu tập gói lưu trú", "Stay Package Collection", "스테이 패키지 컬렉션", "住宿套餐系列", "Коллекция пакетов", "Stay-Package-Kollektion"],
     "pk.text": [
-      "13 gói lưu trú được thiết kế cho mọi hành trình: thư giãn, lãng mạn, gia đình, lưu trú dài ngày và du lịch một mình.",
-      "13 stay packages designed for every journey: relaxation, romance, family time, long stays and solo travel.",
-      "휴식, 로맨스, 가족 여행, 장기 투숙, 나 홀로 여행까지 – 모든 여정을 위한 13가지 패키지.",
-      "13 款住宿套餐，满足每一种旅程：休闲、浪漫、亲子、长住与独自旅行。",
-      "13 пакетов для любого путешествия: отдых, романтика, семья, длительное проживание и поездки соло.",
-      "13 Pakete für jede Reise: Erholung, Romantik, Familie, Langzeitaufenthalt und Alleinreisende."
+      "14 gói lưu trú được thiết kế cho mọi hành trình: thư giãn, lãng mạn, gia đình, lưu trú dài ngày và du lịch một mình.",
+      "14 stay packages designed for every journey: relaxation, romance, family time, long stays and solo travel.",
+      "휴식, 로맨스, 가족 여행, 장기 투숙, 나 홀로 여행까지 – 모든 여정을 위한 14가지 패키지.",
+      "14 款住宿套餐，满足每一种旅程：休闲、浪漫、亲子、长住与独自旅行。",
+      "14 пакетов для любого путешествия: отдых, романтика, семья, длительное проживание и поездки соло.",
+      "14 Pakete für jede Reise: Erholung, Romantik, Familie, Langzeitaufenthalt und Alleinreisende."
     ],
     "pk.all": ["Xem tất cả & đặt phòng", "View all & book", "전체 보기 및 예약", "查看全部并预订", "Все пакеты и бронирование", "Alle ansehen & buchen"],
 
@@ -359,6 +359,7 @@
     "pd.badge": ["Điểm nổi bật", "Highlight", "하이라이트", "亮点", "Особенность", "Highlight"],
     "pd.price": ["Giá gói", "Package price", "패키지 요금", "套餐价格", "Цена пакета", "Paketpreis"],
     "pd.other": ["Gói lưu trú khác", "Other Packages", "다른 패키지", "其他套餐", "Другие пакеты", "Weitere Pakete"],
+    "pd.cond": ["Điều kiện áp dụng", "Terms & conditions", "적용 조건", "适用条款", "Условия", "Bedingungen"],
     "pd.terms": ["Xem điều khoản chung", "View general terms", "일반 약관 보기", "查看一般条款", "Общие условия", "Allgemeine Bedingungen"],
     "pk.sub": ["Chọn gói lưu trú phù hợp cho hành trình của bạn", "Choose the stay package that suits your journey", "여정에 맞는 패키지를 선택하세요", "选择适合您旅程的住宿套餐", "Выберите пакет для вашей поездки", "Wählen Sie das passende Paket für Ihre Reise"],
     "pk.viewall": ["Xem tất cả gói", "View all packages", "전체 패키지 보기", "查看全部套餐", "Все пакеты", "Alle Pakete ansehen"],
